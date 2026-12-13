@@ -1,0 +1,61 @@
+1  sed -i '/swap/d' /etc/fstab
+    2  swapoff -a
+    3  systemctl disable --now ufw
+    4  systemctl status ufw
+    5  cat >>/etc/modules-load.d/containerd.conf<<EOF
+    6  overlay
+    7  br_netfilter
+    8  EOF
+    9  ls
+   10  cd /etc/modules-load.d
+   11  ls
+   12  cat containerd.conf 
+   13  modprobe overlay
+   14  modprobe br_netfilter
+   15  cat >>/etc/sysctl.d/kubernetes.conf<<EOF
+   16  net.bridge.bridge-nf-call-ip6tables = 1
+   17  net.bridge.bridge-nf-call-iptables  = 1
+   18  net.ipv4.ip_forward                 = 1
+   19  EOF
+   20  ls
+   21  cd /etc/sysctl.d
+   22  ls
+   23  cat kubernetes.conf 
+   24  sysctl status
+   25  sysctl system
+   26  sysctl --system
+   27  sudo apt-get install -y apt-transport-https ca-certificates curl gpg
+   28  vim /etc/apt/sources.list.d/ubuntu.sources
+   29  sudo apt-get install -y apt-transport-https ca-certificates curl gpg
+   30  sudo install -p -m 0755 -d /etc/apt/keyrings
+   31  curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.37/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+   32  sudo chmod a+r /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+   33  echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.37/deb/ /' | sudo tee /etc/apt/sources.list.d/kubernetes.list
+   34  sudo apt-get install -y kubelet
+   35  sudo apt-get install -y kubeadm
+   36  sudo install -p -m 0755 -d /etc/apt/keyrings
+   37  curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.37/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+   38  sudo chmod a+r /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+   39  echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.37/deb/ /' | sudo tee /etc/apt/sources.list.d/kubernetes.list
+   40  sudo apt-get install -y kubelet
+   41  sudo apt-get update
+   42  sudo apt-get install -y kubelet
+   43  sudo apt-get install -y kubeadm
+   44  sudo systemctl enable --now kubelet
+   45  systemctl status kubelet
+   46  sudo mkdir -p /etc/containerd/
+   47  sudo apt-get install -y containerd
+   48  cd /etc/containerd/
+   49  ls
+   50  sudo apt-get install -y containerd
+   51  containerd config default | sudo tee /etc/containerd/config.toml
+   52  ls
+   53  sudo sed -i 's/SystemdCgroup = false/SystemdCgroup = true/' /etc/containerd/config.toml
+   54  cat /etc/containerd/config.toml | grep 'SystemdCgroup'
+   55  sudo systemctl enable containerd
+   56  systemctl status containerd
+   57  vim /etc/hosts
+   58  cat /etc/hosts
+   59  ping master
+   60  exit
+   61  history
