@@ -34,3 +34,5 @@ Dockerfile -> builds Image (read-only layers) -> Docker Engine / CRI (containerd
 1. Application Components (Software/App, OS files, Libraries, Paths) \(\rightarrow \) packaged into a Dockerfile.
 2. Dockerfile builds into a Docker Image.(blueprint)
 3. The Container Runtime (containerd, CRI-O, or Docker Engine) is the engine that pulls a container image from a Container Registry and executes it as a running container.
+------------------------------------------------------------------------
+ARCHITECHTURE
