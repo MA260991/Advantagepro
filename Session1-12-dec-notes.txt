@@ -1,0 +1,36 @@
+kubernetes ->opensource->archestration-> controlling containers+manage resourses required to run container
+
+Containers vs. Virtual Machines (VMs)
+* Concept: \(\text{Container} \approx \text{VM}\) (lightweight alternative to running full VMs).
+
+1.Traditional deployment
+80apps=80 physical server
+   1app per server(server=64GB RAM+16 CPU) utilise only 10-15%
+	
+2. Virtualized deployment
+  install VM on 10 physical server
+  1 physical server= has 8VMs = 80 VMs
+  80 physical servers reduced to 10 servers -consolidating apps running multiple VMs  to maximize hardware efficiency and saves cost of 70 physical server 
+3. With container
+  every VM's OS takesup 2GB RAM and CPU to run OS service itself
+  for 80 VMs 80-160 GB utilised
+  eliminate duplicate operating system 
+  How apps stay isolated without separate OSs: The Linux kernel uses two built-in features:
+	Namespaces: Give each container its own private view of processes, network interfaces, and file systems so App A cannot see or touch App B.
+	cgroups (Control Groups): Limit how much CPU and RAM each container is allowed to use so one app cannot starve the others.
+  LXC -first tool to wrap namespaces+cgroups+chroot ,drawback is lack of portability,manual create namespace ,mount layers
+4. wth Container runtime
+Dockerfile -> builds Image (read-only layers) -> Docker Engine / CRI (containerd + runc) mounts layers, builds namespaces/cgroups, and starts the Container process.
+
+* To run HTML code, you need:
+	1. A Web Server
+	2. A Browser
+
+* To run a Container, you need:
+	• Docker (organization/platform) and a container runtime.
+
+3. Docker & Container Architecture Flow
+
+1. Application Components (Software/App, OS files, Libraries, Paths) \(\rightarrow \) packaged into a Dockerfile.
+2. Dockerfile builds into a Docker Image.(blueprint)
+3. The Container Runtime (containerd, CRI-O, or Docker Engine) is the engine that pulls a container image from a Container Registry and executes it as a running container.
