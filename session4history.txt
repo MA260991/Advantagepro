@@ -1,0 +1,532 @@
+ 1  ping google.com
+    2  sudo apt update
+    3  ping http://sg.archive.ubuntu.com/ubuntu/dists/noble/
+    4  ping http://sg.archive.ubuntu.com
+    5  ping sg.archive.ubuntu.com
+    6  cd /etc 
+    7  ls -ltr
+    8  cd apt
+    9  ls -ltr
+   10  cat sources.list
+   11  cat sources.list.d
+   12  cd sources.list.d
+   13  ls -ltr
+   14  cat ubuntu.sources
+   15  vi ubuntu.sources
+   16  sudo apt update
+   17  sudo apt upgrade
+   18  sudo apt install -y docker.io
+   19  systemctl status docker.io
+   20  systemctl status docker.socket
+   21  docker -version
+   22  docker --version
+   23  curl -Lo ./kind https://kind.sigs.k8s.io/dl/latest/kind-linux-amd64
+   24  ls -ltr
+   25  chmod +x ./kind
+   26  sudo mv ./kind /usr/local/bin/
+   27  kind version
+   28  kind create cluster --name cami
+   29  docker images
+   30  docker ps
+   31  kind get cluster
+   32  kind get clusters
+   33  kubectl get pods
+   34  sudo install -p -m 0755 -d /etc/apt/keyrings
+   35  curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.31/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+   36  sudo chmod a+r /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+   37  echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.31/deb/ /' | sudo tee /etc/apt/sources.list.d/kubernetes.list
+   38  sudo install -p -m 0755 -d /etc/apt/keyrings
+   39  curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.37/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+   40  sudo chmod a+r /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+   41  echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.37/deb/ /' | sudo tee /etc/apt/sources.list.d/kubernetes.list
+   42  sudo apt-get update
+   43  sudo apt-get install -y kubectl
+   44  kubectl get pods
+   45  kubectl run podb --image=nginx
+   46  kubectl get pods
+   47  kubectl get nodes
+   48  cat <<EOF > kind-config.yaml
+   49  kind: Cluster
+   50  apiVersion: kind.x-k8s.io/v1alpha4
+   51  nodes:
+   52  - role: control-plane
+   53  - role: worker
+   54  - role: worker
+   55  EOF
+   56  ls -ltr
+   57  kind create cluster --name mala --config kind-config.yaml
+   58  kubectl get nodes
+   59  kind get clusters
+   60  kubectl config current-context
+   61  kubectl config use-context kind-cami
+   62  kubectl config current-context
+   63  kubectl get nodes
+   64  docker images
+   65  docker ps
+   66  kind delete clusters cami
+   67  kind get clusters
+   68  docker ps
+   69  kind delete clusters mala
+   70  kind get clusters
+   71  history
+   72  cd /usr/local/bin/
+   73  ls
+   74  rm kind
+   75  ls
+   76  clear
+   77  sed -i '/swap/d' /etc/fstab
+   78  swapoff -a
+   79  systemctl disable --now ufw
+   80  cat >>/etc/modules-load.d/containerd.conf<<EOF
+   81  overlay
+   82  br_netfilter
+   83  EOF
+   84  modprobe overlay
+   85  modprobe br_netfilter
+   86  cat >>/etc/sysctl.d/kubernetes.conf<<EOF
+   87  net.bridge.bridge-nf-call-ip6tables = 1
+   88  net.bridge.bridge-nf-call-iptables  = 1
+   89  net.ipv4.ip_forward                 = 1
+   90  EOF
+   91  sysctl --system
+   92  sudo apt-get install -y kubeadm
+   93  sudo apt-get install -y kubelet
+   94  sudo apt-mark hold kubelet
+   95  sudo apt-mark hold kubeadm
+   96  systemctl status kubectl
+   97  systemctl status kubelet
+   98  sudo systemctl enable --now kubelet
+   99  systemctl status kubelet
+  100  systemctl start kubelet
+  101  systemctl status kubelet
+  102  sudo mkdir -p /etc/containerd/
+  103  sudo apt-get install -y containerd
+  104  containerd config default | sudo tee /etc/containerd/config.toml
+  105  sudo sed -i 's/SystemdCgroup = false/SystemdCgroup = true/' /etc/containerd/config.toml
+  106  ls
+  107  cat /etc/containerd/config.toml | grep -i 'SystemdCgroup'
+  108  sudo systemctl enable containerd
+  109  sudo systemctl restart containerd
+  110  ifconfig
+  111  apt install -qq -y net-tools
+  112  ifconfig
+  113  cat /etc/hosts
+  114  vim /etc/hosts
+  115  ping master.example.com
+  116  ping worker1.example.com
+  117  ping master
+  118  ping k8sm1
+  119  ping worker1 
+  120  cat /etc/hosts
+  121  clear
+  122  kubeadm init --apiserver-advertise-address=192.168.1.124 --pod-network-cidr=192.168.0.0/16
+  123  kubeadm init --apiserver-advertise-address=192.168.1.133 --pod-network-cidr=192.168.0.0/16
+  124  mkdir -p $HOME/.kube
+  125  sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
+  126  sudo chown $(id -u):$(id -g) $HOME/.kube/config
+  127  export KUBECONFIG=/etc/kubernetes/admin.conf
+  128  kubectl cluster-info
+  129  exit
+  130  ls
+  131  cd Advantagepro/
+  132  ls
+  133  git init
+  134  git add k8s-setup-history.txt
+  135  git add .
+  136  git commit -m " Kubernetes masterVM history"
+  137  git push
+  138  git push https://github.com/MA260991/Advantagepro
+  139  git config --global user.email "emala.885@gmail.com"
+  140  git config --global user.name "malamaster"
+  141  git commit -m " Kubernetes masterVM history"
+  142  git branch -M main
+  143  git remote add origin https://github.com
+  144  git push -u origin main
+  145  git remote add origin MA260991/Advantagepro
+  146  git push -u origin main
+  147  git remote add origin https://github.com/MA260991/Advantagepro.git
+  148  git push -u origin main
+  149  git remote set-url origin https://github.com
+  150  git push -u origin main
+  151  git remote set-url origin https://github.com/MA260991/Advantagepro.git
+  152  git push -u origin main
+  153  git push -u https://github.com main
+  154  git push -u https://github.com/MA260991/Advantagepro.git/ main
+  155  git config --global credential.helper store
+  156  git push -u https://github.com/MA260991/Advantagepro.git/ main
+  157  rm -f ~/.git-credentials
+  158  git push -u https://github.com/MA260991/Advantagepro.git/ main
+  159  git push -u https://github.com/MA260991/Advantagepro.git main
+  160  ls
+  161  cat masterhistory.txt
+  162  ssh vboxuser@worker1
+  163  exit
+  164  cat /etc/netplan/*.yaml
+  165  vim  /etc/netplan/50-cloud-init.yaml 
+  166  cat /etc/netplan/*.yaml
+  167  netplan apply
+  168  ip -br a
+  169  exit
+  170  vim /etc/hosts
+  171  exit
+  172  cat /etc/hosts
+  173  vim /etc/hosts
+  174  ssh vboxuser@worker1
+  175  vim /etc/hosts
+  176  cat /etc/hosts
+  177  ssh vboxuser@worker1
+  178  exit
+  179  vim /etc/hosts
+  180  ssh malajp@lcq
+  181  ssh malajp@192.168.56.1
+  182  exit
+  183  ls
+  184  cd Advantagepro/
+  185  vim deploymentrs.yaml
+  186  kubectl apply -f deploymentrs.yaml
+  187  systemctl status kubelet containerd
+  188  crictl ps -a --name kube-apiserver
+  189  c
+  190  clear
+  191  exit
+  192  vim deploy.yaml
+  193  exit
+  194  kubectl apply -f deploymentrs.yaml
+  195  ls
+  196  kubectl apply -f deploy.yaml
+  197  kubectl get pods
+  198  ls -ltr 
+  199  ls - lart
+  200  ls -lart
+  201  cd .kube
+  202  ls -ltr
+  203  cd config
+  204  cd /etc/kubernetes/
+  205  ls -ltr
+  206  cp admin.conf ~/.kube/
+  207  systemctl status kubelet
+  208  systemctl restart kubelet
+  209  systemctl status kubelet
+  210  kubectl 
+  211  kubectl apply -f deploy.yaml
+  212  cd ~
+  213  kubectl apply -f deploy.yaml
+  214  ls
+  215  kubectl apply -f deploy.yaml
+  216  cat deploy.yaml
+  217  kubectl get pods
+  218  ifconfig
+  219  cat /etc/hosts
+  220  vim /etc/hosts
+  221  logout
+  222  kubectl get pods
+  223  ip -br a
+  224  exit
+  225  ls
+  226  cd /etc/netplan
+  227  ls
+  228  cat 50-cloud-init.yaml 
+  229  exit 
+  230  sudo netplan apply
+  231  restart
+  232  logout
+  233  kubectl get pods 
+  234  kubectl describe pod nginx-deployment-585c5579f6-cqmct
+  235  kubectl describe nodes | grep -E "Name:|Taints:"
+  236  kubectl get nodes
+  237  kubectl get pods -n kube-system
+  238  kubectl get nodes -o wide
+  239  systemctl status kubelet containerd
+  240  kubectl describe pod calico-node-glhlb -n kube-system
+  241  ping -c 3 192.168.1.133
+  242  exit
+  243  cd /etc/netplan
+  244  ls
+  245  vim 50-cloud-init.yaml 
+  246  logout
+  247  kubectl get nodes -o wide
+  248  kubectl describe node workernodek8s | grep -A 5 "Conditions:"
+  249  kubectl describe node workernodek8s
+  250  kubectl get nodes
+  251  kubectl get nodes -o wide
+  252  logout
+  253  Malajp@2203
+  254  kubectl get nodes 
+  255  kubectl get pods
+  256  kubectl delete deployment nginx-deployment
+  257  kubectl get pods
+  258  kubectl describe pod my-app-rs-4jcnp
+  259  journalctl -u kubelet -n 100 --no-pager
+  260  kubectl get pods
+  261  kubectl get deployment
+  262  kubectl get rs
+  263  kubectl delete rs my-app-rs
+  264  kubectl get rs
+  265  kubectl get pods
+  266  kubectl get rs
+  267  kubectl get pods
+  268  kubectl detete pod my-app-rs-4jcnp
+  269  kubectl delete pod my-app-rs-4jcnp
+  270  kubectl get pods
+  271  kubectl restart containerd kubelet
+  272  systemctl restart containerd kubelet
+  273  kubectl get pods
+  274  kubectl get nodes
+  275  kubectl run poda --image=ngnix:latest -n Testing
+  276  kubectl create ns Testing
+  277  kubectl create ns Testing-123
+  278  kubectl create ns my-testing-team
+  279  kubectl create ns my-development-team
+  280  kubectl create ns my-deployment-team
+  281  kubectl get nodes ns
+  282  kubectl get  ns
+  283  kubectl run poda --image=ngnix:latest -n my-Testing-team
+  284  kubectl run poda --image=ngnix:latest -n my-testing-team
+  285  kubectl get  pods
+  286  kubectl get  pods -n my-testing-team
+  287  kubectl describe pods poda
+  288  kubectl describe pod poda
+  289  kubectl describe pod pod-n my-testing-team
+  290  kubectl get  pods -n my-testing-team
+  291  kubectl get  pods
+  292  kubectl get  pods -A
+  293  kubectl get  nodes
+  294  kubectl get pods -n kube-system
+  295  kubectl get pods -n kube-system -w
+  296  kubectl delete  pods -n kube-system -l k8s=calico-node --grace-period=0 --force
+  297  kubectl delete  pods -n kube-system -l k8s=coredns --grace-period=0 --force
+  298  kubectl delete  pods -n kube-system -l k8s-app=calico-node --grace-period=0 --force
+  299  kubectl delete  pods -n kube-system -l k8s-app=calico-kube --grace-period=0 --force
+  300  kubectl delete  pods -n kube-system -l k8s-app=calico-kube-controllers --grace-period=0 --force
+  301  kubectl delete  pods -n kube-system -l k8s-app=coredns --grace-period=0 --force
+  302  kubectl delete  pods -n kube-system -l k8s-app=kube-dns --grace-period=0 --force
+  303  kubectl get pods -n kube-system
+  304  kubectl describe pod calico-node-mmf9k -n kube-system
+  305  kubectl get endpoints kubernetes -n default
+  306  cat >>/etc/sysctl.d/kubernetes.conf<<EOF
+  307  net.bridge.bridge-nf-call-ip6tables = 1
+  308  net.bridge.bridge-nf-call-iptables  = 1
+  309  net.ipv4.ip_forward                 = 1
+  310  EOF
+  311  kubectl delete  pods -n kube-system -l k8s-app=kube-proxy 
+  312  kubectl get pods -n kube-system
+  313  kubectl logs -n kube-system calico-node-mmf9k -c install-cni --previous
+  314  ip route show
+  315  kubectl get pods -n kube-system
+  316  kubectl delete  pods -n kube-system -l k8s-app=kube-dns --grace-period=0 --force
+  317  kubectl delete  pods -n kube-system -l k8s-app=calico-kube-controllers --grace-period=0 --force
+  318  kubectl delete  pods -n kube-system -l k8s-app=calico-node --grace-period=0 --force
+  319  kubectl get pods -n kube-system
+  320  ip route show
+  321  ip route add default via 192.168.1.1 dev enp0s3
+  322  ip route show
+  323  kubectl get pods -n kube-system
+  324  kubectl delete  pods -n kube-system -l k8s-app=kube-dns
+  325  kubectl get pods -n kube-system
+  326  kubectl delete  pods -n kube-system -l k8s-app=calico-node
+  327  kubectl get pods -n kube-system
+  328  kubectl delete  pods -n kube-system -l k8s-app=kube-dns
+  329  kubectl get pods -n kube-system
+  330  ip route show default
+  331  ip route del default
+  332  ip route show default
+  333  ip route add default via 192.168.1.1 dev enp0s3
+  334  ping -c 2 8.8.8.8
+  335  kubectl get pods -n kube-system
+  336  kubectl describe pod calico-node-zs7w5 -n kube-system
+  337  ip route add default via 192.168.1.254 dev enp0s3
+  338  ip route show
+  339  systemctl restart containerd
+  340  kubectl get pods -n kube-system
+  341  kubectl get pods -A
+  342  ip route add default via 192.168.1.254 dev enp0s3
+  343  ip route replace default via 192.168.1.254 dev enp0s3
+  344  ip route show
+  345  kubectl get pods -n kube-system
+  346  kubectl delete  pods -n kube-system -l k8s-app=calico-node
+  347  kubectl delete  pods -n kube-system -l k8s-app=kube-dns
+  348  kubectl get pods -n kube-system
+  349  ip route show default
+  350  ping -c 2 8.8.8.8
+  351  nslookup registry-1.docker.io
+  352  kubectl get pods -n kube-system
+  353  exit
+  354  kubectl get pods -n kube-system
+  355  kubectl delete  pods -n kube-system -l k8s-app=kube-dns
+  356  kubectl delete  pods -n kube-system -l k8s-app=calico-node
+  357  kubectl delete  pods -n kube-system -l k8s-app=calico-kube-controllers
+  358  kubectl delete  pods -n kube-system -l k8s-app=kube-proxy
+  359  kubectl get pods -n kube-system
+  360  ip route show default
+  361  ip route add default via 192.168.1.254 dev enp0s3
+  362  ip route show default
+  363  kubectl delete  pods -n kube-system -l k8s-app=kube-proxy
+  364  kubectl get pods -n kube-system
+  365  kubectl delete  pods -n kube-system -l k8s-app=calico-node
+  366  kubectl delete  pods -n kube-system -l k8s-app=kube-dns
+  367  kubectl get pods -n kube-system
+  368  cd etc/netplan
+  369  ls
+  370  exit
+  371  ka && kubectl hpa svc
+  372  ka && kubectl get hpa,svc
+  373  kubectl describe deployment my-app
+  374  ka && kubectl get hpa,svc
+  375  kubectl exec -it my-app-85489bb64b-x4fn2 -- /bin/sh -c "while true; do :; done"
+  376  kubectl get pods 
+  377  kubectl exec -it my-app-85489bb64b-x4fn2 -- /bin/sh -c "while true; do :; done"
+  378* ka && kubectl get hpa 
+  379  kubectl describe hpa my-app-hpa 
+  380  ka && kubectl get node
+  381  vim autoscale.yaml 
+  382  kubectl apply f- autoscale.yaml 
+  383  kubectl apply -f autoscale.yaml 
+  384  vim autoscale.yaml 
+  385  kubectl apply -f autoscale.yaml 
+  386  kubectl describe hpa my-app-hpa 
+  387  kubectl rollout history deployment deployment/my-app
+  388  ka
+  389  kubectl rollout history deployment my-app
+  390  kubectl edit deployment my-app
+  391  cd /tmp/
+  392  ls
+  393  kubectl apply -f /tmp/kubectl-edit-685701679.yaml
+  394  kubectl edit deployment my-app
+  395  kubectl get pods -l app=my-app
+  396  kubectl describe pods -l app=my-app
+  397  kubectl rollout history deployment my-app
+  398  kubectl edit deployment my-app
+  399  kubectl rollout history deployment my-app
+  400  kubectl get pods -l app=my-app
+  401  kubectl rollout history deployment my-app
+  402  clear
+  403  cd 
+  404  kubectl describe pods -l app=my-app
+  405  kubectl describe hpa my-app-hpa 
+  406  kubectl get hpa my-app-hpa -w  
+  407  kubectl get hpa my-app-hpa -w
+  408  kubectl get vpa -o yaml
+  409  git clone https://github.com/kubernetes/autoscaler/tree/master/vertical-pod-autoscaler
+  410  git clone https://github.com/kubernetes/autoscaler.git
+  411  kubectl get vpa -o yaml
+  412  kubectl get vpa 
+  413  kubectl get pods -n kube-system | grep vpa
+  414  cd autoscaler/vertical-pod-autoscaler
+  415  ./hack/vpa-up.sh
+  416  kubectl get pods -n kube-system | grep vpa
+  417  kubectl get pods -n kube-system
+  418  kubectl get pods -n kube-system | grep vpa
+  419  cat ./hack/vpa-up.sh
+  420  kubectl get vpa
+  421  cd `
+  422  cd ~
+  423  cat <<EOF > my-app-vpa.yaml
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+metadata:
+  name: my-app-vpa
+spec:
+  targetRef:
+    apiVersion: "apps/v1"
+    kind: Deployment
+    name: my-app
+  updatePolicy:
+    updateMode: "Off"
+EOF
+
+  424  kubectl apply -f my-app-vpa.yaml
+  425  kubectl describe vpa my-app-vpa
+  426  vim my-app-vpa.yaml 
+  427  kubectl describe vpa my-app-vpa
+  428  kubectl apply -f my-app-vpa.yaml
+  429  kubectl describe vpa my-app-vpa
+  430  kubectl describe vpa my-app-vpa -w
+  431  kubectl get vpa my-app-vpa -w
+  432  vim my-app-vpa.yaml 
+  433  kubectl apply -f  my-app-vpa.yaml 
+  434  kubectl get deployment
+  435  ka && kubectl get vpa
+  436  kubectl get vpa
+  437  clear
+  438  kubectl get vpa
+  439  kubectl get deployment
+  440  cat my-app-vpa.yaml 
+  441  kubectl get pod
+  442  kubectl describe vpa my-app-vpa
+  443  kubectl delete vpa my-app-vpa
+  444  cat <<EOF | kubectl apply -f -
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+metadata:
+  name: vpa-app-vpa
+spec:
+  targetRef:
+    apiVersion: "apps/v1"
+    kind: Deployment
+    name: vpa-app
+  updatePolicy:
+    updateMode: "Recreate"
+EOF
+
+  445  kubectl get pod
+  446  clear
+  447  kubectl get pod
+  448  kubectl get vpa
+  449  kubectl get deployment
+  450  kubectl describe vpa vpa-app-vpa
+  451  kubectl scale deployment vpa-app --replicas=2
+  452  kubectl get deployment
+  453  kubectl get pod
+  454  kubectl describe pod vpa-app-7dffff77bf-cp44m
+  455  cat my-app-vpa.yaml 
+  456  vim my-app-vpa.yaml 
+  457  kubectl apply -f  my-app-vpa.yaml 
+  458  kubectl get deployment
+  459  kubectl get pod
+  460  kubectl scale deployment vpa-app --replicas=2
+  461  kubectl get pod
+  462* kubectl describe  vpa-app-6f68dbfb4b-xgdkv
+  463  kubectl describe pod vpa-app-7dffff77bf-cp44m
+  464  kubectl describe deployment vpa-app
+  465  kubectl describe node workernodek8s
+  466  vim my-app-vpa.yaml 
+  467  ls
+  468  vim my-app-vpa.yaml 
+  469  cat <<EOF | kubectl apply -f -
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+metadata:
+  name: vpa-app-vpa
+spec:
+  targetRef:
+    apiVersion: "apps/v1"
+    kind: Deployment
+    name: vpa-app
+  updatePolicy:
+    updateMode: "Recreate"
+EOF
+
+  470  vpa-scale.yaml
+  471  vim vpa-scale.yaml
+  472  kubectl apply -f  vpa-scale.yaml
+  473  kubectl get vpa vpa-app-vpa
+  474  kubectl describe vpa vpa-app-vpa
+  475  kubectl scale deployment vpa-app --replicas=1
+  476  kubectl get deployment 
+  477  vim vpa-scale.yaml
+  478  kubectl apply -f  vpa-scale.yaml
+  479  kubectl get deployment 
+  480  kubectl get pods
+  481  vim vpa-scale.yaml
+  482  kubectl scale deployment vpa-app --replicas=1
+  483  kubectl get deployment 
+  484  kubectl get pods
+  485  2kubectl describe pod vpa-app-7dffff77bf-vmbwt
+  486  kubectl describe pod vpa-app-7dffff77bf-vmbwt
+  487  kubectl get pods
+  488  kubectl delete pod vpa-app-6f68dbfb4b-xgdkv vpa-app-7dffff77bf-vmbwt
+  489  kubectl get pods
+  490  kubectl get vpa
+  491  kubectl describe vpa vpa-app-vpa 
+  492  kubectl get vpa vpa-app-vpa -w 
+  493  history
