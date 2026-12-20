@@ -1,0 +1,434 @@
+he HPA needs the Metrics Server to gather CPU and memory usage.
+kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+kubectl get apiservice | grep metricsThe HPA needs the Metrics Server to gather CPU and memory usage.
+kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+kubectl get apiservice | grep metrics
+Kishore V
+12:04 PM
+kubectl edit deployment metrics-server -n kube-system
+- --kubelet-insecure-tls
+        - --kubelet-preferred-address-types=InternalIP
+Kishore V
+12:07 PM
+kubectl get apiservice | grep metrics
+Kishore V
+12:10 PM
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: my-app
+  template:
+    metadata:
+      labels:
+        app: my-app
+    spec:
+      containers:
+      - name: my-app
+        image: nginx
+        resources:
+          requests:
+            cpu: "200m"     # Requests 0.2 CPU
+          limits:
+            cpu: "500m"     # Maximum 0.5 CPU
+kubectl apply -f my-app.yaml
+Kishore V
+12:12 PM
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: my-app-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: my-app
+  minReplicas: 1
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 50   # Scale when CPU > 50%
+Kishore V
+12:16 PM
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hpa-nginx
+spec:
+  selector:
+    app: my-app
+  ports:
+  - port: 80
+    targetPort: 80
+Kishore V
+12:19 PM
+kubectl run test-box --rm -it --image=busybox -- /bin/sh
+while true; do wget -q -O- http://hpa-nginx; done
+kubectl get deployment metrics-server -n kube-system
+kubectl top nodes
+kubectl top pods -n <namespace>
+kubectl get pod <pod-name> -o jsonpath="{.spec.containers[*].resources}"
+Ranjith kumar
+12:51 PM
+kubectl run test-box --rm -it --image=busybox -- /bin/sh
+while true; do wget -q -O- http://hpa-nginx; done
+kubectl get deployment metrics-server -n kube-system
+kubectl top nodes
+kubectl top pods -n <namespace>
+kubectl get pod <pod-name> -o jsonpath="{.spec.containers[*].resources}"
+Kishore V
+1:00 PM
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-service
+spec:
+  selector:
+    app: nginx
+  type: NodePort
+  ports:
+  - protocol: TCP
+    port: 80         # service port
+    targetPort: 80   # pod port
+    nodePort: 30007  # external port (between 30000–32767)
+Kishore V
+1:06 PM
+--labels="key1=value1,key2=value2"
+Kishore V
+1:13 PM
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-service
+spec:
+  selector:
+    app: my-app
+  ports:
+    - port: 80
+      targetPort: 8080
+subash s
+1:18 PM
+back by 11:20
+subash s
+1:49 PM
+back
+Kishore V
+1:51 PM
+2min
+Pooja HB Gowda
+1:57 PM
+back
+Kishore V
+2:03 PM
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-app
+spec:
+  type: LoadBalancer
+  selector:
+    app: my-app
+  ports:
+    - port: 80
+      targetPort: 8080
+Kishore V
+2:07 PM
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-db-service
+  namespace: default
+spec:
+  type: ExternalName
+  externalName: db.example.com
+
+Now any pod in the cluster can access the external DB by using:
+http://my-db-service.default.svc.cluster.local
+Kishore V
+2:09 PM
+http://my-db-service.default.svc.cluster.local
+Kishore V
+2:10 PM
+emptydir,secrets, configmap
+Priority-class
+pod affinity, node affinity 
+tain and tolerrance 
+network policy(ingess,egress)
+role,rolebind, clusterrole, clusterrolebind
+init container 
+sidecar  
+two container pod
+Kishore V
+2:15 PM
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: high-priority
+value: 100000
+preemptionPolicy: PreemptLowerPriority
+globalDefault: false
+description: "This is for critical applications."
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: low-priority
+value: 5000
+preemptionPolicy: Never
+globalDefault: false
+description: "This is for non-essential applications."
+Kishore V
+2:23 PM
+# high-priority-pod.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: high-priority-pod
+spec:
+  priorityClassName: high-priority
+  containers:
+  - name: busybox
+    image: busybox
+    args: ["sh", "-c", "sleep 100000"]
+    resources:
+      requests:
+        memory: "100Mi"
+        cpu: "500m"
+Kishore V
+2:39 PM
+Key
+kubernetes.io/hostname - Same node
+topology.kubernetes.io/zone - Same zone
+topology.kubernetes.io/region - Same region
+Pod Affinity Types:
+requiredDuringSchedulingIgnoredDuringExecution 
+preferredDuringSchedulingIgnoredDuringExecution
+Schedule pod near other pods (based on labels)
+Kishore V
+2:42 PM
+apiVersion: v1
+kind: Pod
+metadata:
+  name: friend-pod
+spec:
+  affinity:
+    podAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - labelSelector:
+            matchLabels:
+              app: myapp
+          topologyKey: kubernetes.io/hostname
+  containers:
+  - name: busybox
+    image: busybox
+    command: ['sh', '-c', 'echo I love my neighbors && sleep 3600']
+Kishore V
+2:50 PM
+kubectl label node <node-name> disktype=ssd
+apiVersion: v1
+kind: Pod
+metadata:
+  name: affinity-demo
+spec:
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: disktype
+                operator: In
+                values:
+                  - ssd
+  containers:
+    - name: demo
+      image: nginx
+Kishore V
+2:54 PM
+kubectl label nodes node01 disk=ssd
+Kishore V
+3:00 PM
+Kubectl taint node node1 type=maintenance:NoSchedule
+Kishore V
+3:05 PM
+tolerations:
+  - key: "special"
+    operator: "Equal"
+    value: "dedicated"
+    effect: "NoSchedule"
+subash s
+3:32 PM
+comback by 2PM
+subash s
+4:31 PM
+back
+4:33 PM
+i am in
+Pooja HB Gowda
+4:33 PM
+i am in
+Kishore V
+4:41 PM
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  namespace: dev
+  name: dev-role
+rules:
+- apiGroups: [""]
+  resources: ["pods", "services", "configmaps", "secrets", "persistentvolumeclaims"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: ["apps"]
+  resources: ["deployments", "replicasets"]
+  verbs: ["get", "list", "watch"]
+Kishore V
+4:44 PM
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: dev-rolebinding
+  namespace: dev
+subjects:
+- kind: User
+  name: cka1
+  apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role
+  name: dev-role
+  apiGroup: rbac.authorization.k8s.io
+Kishore V
+4:48 PM
+kubectl auth can-i delete pods --as=cka1 -n dev
+Kishore V
+4:51 PM
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: full-cluster-viewer
+rules:
+- apiGroups: [""]
+  resources: ["pods", "services", "configmaps", "secrets", "persistentvolumes", "persistentvolumeclaims"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: ["apps"]
+  resources: ["deployments", "replicasets", "statefulsets", "daemonsets"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: [""]
+  resources: ["nodes", "namespaces"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: ["storage.k8s.io"]
+  resources: ["storageclasses"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: ["scheduling.k8s.io"]
+  resources: ["priorityclasses"]
+  verbs: ["get", "list", "watch"]
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: full-cluster-viewer-binding
+subjects:
+- kind: User
+  name: cka1
+  apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: ClusterRole
+  name: full-cluster-viewer
+  apiGroup: rbac.authorization.k8s.io
+Kishore V
+4:55 PM
+kubectl config get-clusters
+Kishore V
+5:00 PM
+network policy(ingess,egress)
+Kishore V
+5:02 PM
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-a
+  namespace: netpol-demo
+  labels:
+    app: a
+spec:
+  containers:
+    - name: nginx
+      image: nginx
+      ports:
+        - containerPort: 80
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-b
+  namespace: netpol-demo
+  labels:
+    app: b
+spec:
+  containers:
+  - name: app
+    image: busybox
+    command: ["sleep", "3600"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-c
+  namespace: netpol-demo
+  labels:
+    app: c
+spec:
+  containers:
+  - name: app
+    image: busybox
+    command: ["sleep", "3600"]
+Kishore V
+5:05 PM
+apiVersion: v1
+kind: Service
+metadata:
+  name: svc-a
+  namespace: netpol-demo
+spec:
+  selector:
+    app: a
+  ports:
+    - port: 80
+      targetPort: 80
+      protocol: TCP
+Test this before applying network policy
+kubectl exec -n netpol-demo pod-b -- wget -qO- svc-a
+kubectl exec -n netpol-demo pod-c -- wget -qO- svc-a
+Kishore V
+5:08 PM
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-b-to-a
+  namespace: netpol-demo
+spec:
+  podSelector:
+    matchLabels:
+      app: a
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: b
+Kishore V
+5:12 PM
+policyTypes:
+  - Egress
+  egress:
+  - to:
+    - podSelector:
+        matchLabels:
+          app: nginx
