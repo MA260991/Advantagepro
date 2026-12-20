@@ -1,0 +1,281 @@
+ecy-bhtx-ogc
+11:43 AM
+i am in
+SAM will being joining later
+Kishore V
+12:02 PM
+week - 2
+day1:
+---
+workloads
+jobs, cronjobs
+lineness and ready ness
+namespaces
+Hpa, vpa
+services
+pre-hooks and posthooks
+resource quota  -  
+emptydir,secrets, configmap
+Kishore V
+12:06 PM
+week - 2
+day1:
+---
+workloads
+jobs, cronjobs
+lineness and ready ness
+namespaces
+Hpa, vpa
+services
+pre-hooks and posthooks
+resource quota  -  
+emptydir,secrets, configmap
+Kishore V
+12:08 PM
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: my-app-rs
+spec:
+  replicas: 3  # Ensures 3 Pods are running
+  selector:
+    matchLabels:
+      app: my-app  # Selects Pods with label 'app: my-app'
+  template:
+    metadata:
+      labels:
+        app: my-app  # Label for Pods managed by this RS
+    spec:
+      containers:
+        - name: my-app
+          image: my-app:v1
+Kishore V
+12:41 PM
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deployment
+spec:
+  replicas: 3  # Number of pod replicas
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:latest
+          ports:
+            - containerPort: 80
+create this deploymetn
+list the deployment see that deployment is created
+verify the naming format
+kubectl get rs
+list pods
+check the name of the pods created for the deplyment
+Kishore V
+12:42 PM
+describe the deplyment
+heck the details of the deployment , labels , selectors , pods, container , event
+Kishore V
+12:47 PM
+will back in 10
+subash s
+12:53 PM
+done
+Kishore V
+12:57 PM
+gret
+Kishore V
+1:29 PM
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mysql
+spec:
+  serviceName: "mysql"
+  replicas: 3
+  selector:
+    matchLabels:
+      app: mysql
+  template:
+    metadata:
+      labels:
+        app: mysql
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:5.7
+          volumeMounts:
+            - name: mysql-persistent-storage
+              mountPath: /var/lib/mysql
+  volumeClaimTemplates:
+    - metadata:
+        name: mysql-persistent-storage
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi
+Kishore V
+1:34 PM
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mysql
+spec:
+  serviceName: "mysql"
+  replicas: 3
+  selector:
+    matchLabels:
+      app: mysql
+  template:
+    metadata:
+      labels:
+        app: mysql
+    spec:
+      containers:
+        - name: mysql
+          image: nginx
+subash s
+2:02 PM
+kishore,
+reshare statefulset yaml file
+i just reconnected and all chats gone
+Ranjith kumar
+2:06 PM
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mysql
+spec:
+  serviceName: "mysql"
+  replicas: 3
+  selector:
+    matchLabels:
+      app: mysql
+  template:
+    metadata:
+      labels:
+        app: mysql
+    spec:
+      containers:
+        - name: mysql
+          image: nginx
+subash s
+2:06 PM
+thanks ranjith
+subash s
+2:20 PM
+done
+Kishore V
+2:34 PM
+kubectl rollout history deployment/<deployment-name>
+Kishore V
+2:37 PM
+kubectl rollout undo deployment/<deployment-name>
+Kishore V
+2:40 PM
+strategy:
+    type: Recreate
+Kishore V
+2:49 PM
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: my-job
+spec:
+  completions: 3   # Ensures the job runs 3 times
+  parallelism: 2   # Runs 2 pods in parallel
+  template:
+    metadata:
+      name: my-job-pod
+    spec:
+      containers:
+      - name: job-container
+        image: busybox
+        command: ["sh", "-c", "echo Hello from Job && sleep 10"]
+      restartPolicy: Never  # Job pods shouldn't restart on failure
+Kishore V
+3:05 PM
+ttlSecondsAfterFinished: 60
+Kishore V
+3:07 PM
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: my-cronjob
+spec:
+  schedule: "*/5 * * * *"  # Runs every 5 minutes
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: cron-container
+            image: busybox
+            command: ["echo", "Hello from CronJob"]
+          restartPolicy: Never
+Kishore V
+3:13 PM
+kubectl create ns probe-lab
+apiVersion: v1
+kind: Pod
+metadata:
+  name: http-probe-pod
+  namespace: probe-lab
+labels:
+  app: http-probe
+spec:
+  containers:
+  - name: http-container
+    image: nginx
+    ports:
+    - containerPort: 80
+    livenessProbe:
+      httpGet:
+        path: /healthz
+        port: 80
+      initialDelaySeconds: 5
+      periodSeconds: 10
+    readinessProbe:
+      httpGet:
+        path: /readiness
+        port: 80
+      initialDelaySeconds: 5
+      periodSeconds: 10
+Kishore V
+3:23 PM
+Hpa, vpa
+services
+pre-hooks and posthooks
+resource quota  -  
+emptydir,secrets, configmap
+
+piVersion: v1
+kind: Pod
+metadata:
+  name: lifecycle-hooks-example
+spec:
+  containers:
+    - name: nginx
+      image: nginx
+      lifecycle:
+        postStart:
+          exec:
+            command: ["/bin/sh", "-c", "echo 'Started' > /var/log/nginx.log"]
+        preStop:
+          exec:
+            command: ["/bin/sh", "-c", "echo 'Stopping' >> /var/log/nginx.log && sleep 5"]
+
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: team-quota
+  namespace: dev
+spec:
+  hard:
+    requests.cpu: "4
